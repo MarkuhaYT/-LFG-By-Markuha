@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Линейные функции — учебная веб-игра</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --panel-2:#1f2937;
+      --accent:#2563eb;
+      --accent-2:#60a5fa;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --card:#0b1220;
+      --border:rgba(255,255,255,.08);
+      --shadow:0 20px 40px rgba(0,0,0,.35);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37,99,235,.25), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(96,165,250,.18), transparent 30%),
+        linear-gradient(180deg, #0b1020, var(--bg));
+      color:var(--text);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:24px;
+    }
+
+    .app{
+      width:min(980px, 100%);
+      background:linear-gradient(180deg, rgba(17,24,39,.96), rgba(11,18,32,.96));
+      border:1px solid var(--border);
+      border-radius:24px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .header{
+      padding:28px 32px 20px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(37,99,235,.20), rgba(37,99,235,0));
+    }
+
+    .title{
+      margin:0 0 8px;
+      font-size:clamp(28px, 5vw, 42px);
+      font-weight:800;
+      letter-spacing:.3px;
+    }
+
+    .subtitle{
+      margin:0;
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.6;
+      max-width:760px;
+    }
+
+    .content{
+      display:grid;
+      grid-template-columns:300px 1fr;
+      gap:0;
+    }
+
+    .sidebar{
+      border-right:1px solid var(--border);
+      background:rgba(255,255,255,.02);
+      padding:24px;
+    }
+
+    .main{
+      padding:24px;
+    }
+
+    .stat-card, .info-card, .question-card, .result-card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:18px;
+      margin-bottom:16px;
+    }
+
+    .stat-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .stat{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+    }
+
+    .stat-label{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:6px;
+    }
+
+    .stat-value{
+      font-size:28px;
+      font-weight:800;
+    }
+
+    .progress-wrap{
+      margin-top:18px;
+    }
+
+    .progress-text{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:8px;
+    }
+
+    .progress-bar{
+      height:12px;
+      border-radius:999px;
+      background:#0a1020;
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+
+    .progress-fill{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition:width .35s ease;
+    }
+
+    .section-title{
+      margin:0 0 10px;
+      font-size:18px;
+      font-weight:700;
+    }
+
+    .info-list{
+      margin:0;
+      padding-left:18px;
+      color:var(--muted);
+      line-height:1.7;
+      font-size:15px;
+    }
+
+    .question-number{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      background:rgba(37,99,235,.14);
+      color:#bfdbfe;
+      border:1px solid rgba(96,165,250,.25);
+      border-radius:999px;
+      padding:8px 14px;
+      font-size:14px;
+      font-weight:700;
+      margin-bottom:18px;
+    }
+
+    .question-text{
+      font-size:28px;
+      font-weight:800;
+      line-height:1.35;
+      margin:0 0 18px;
+    }
+
+    .answers{
+      display:grid;
+      gap:12px;
+      margin-top:18px;
+    }
+
+    button.answer-btn, .primary-btn, .secondary-btn{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      transition:transform .15s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+      font-family:inherit;
+    }
+
+    button.answer-btn{
+      text-align:left;
+      width:100%;
+      border-radius:16px;
+      padding:16px 18px;
+      background:rgba(255,255,255,.03);
+      color:var(--text);
+      border:1px solid var(--border);
+      font-size:17px;
+      font-weight:600;
+    }
+
+    button.answer-btn:hover:not(:disabled){
+      transform:translateY(-1px);
+      background:rgba(255,255,255,.06);
+      border-color:rgba(96,165,250,.35);
+    }
+
+    button.answer-btn.correct{
+      background:rgba(22,163,74,.14);
+      border-color:rgba(22,163,74,.5);
+      color:#dcfce7;
+    }
+
+    button.answer-btn.wrong{
+      background:rgba(220,38,38,.12);
+      border-color:rgba(220,38,38,.45);
+      color:#fee2e2;
+    }
+
+    button.answer-btn:disabled{
+      cursor:default;
+      opacity:.95;
+    }
+
+    .feedback{
+      min-height:64px;
+      margin-top:16px;
+      padding:14px 16px;
+      border-radius:14px;
+      font-size:16px;
+      line-height:1.55;
+      display:none;
+    }
+
+    .feedback.show{display:block}
+    .feedback.good{
+      background:rgba(22,163,74,.12);
+      border:1px solid rgba(22,163,74,.35);
+      color:#dcfce7;
+    }
+
+    .feedback.bad{
+      background:rgba(220,38,38,.10);
+      border:1px solid rgba(220,38,38,.35);
+      color:#fee2e2;
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+
+    .primary-btn, .secondary-btn{
+      border-radius:14px;
+      padding:14px 18px;
+      font-size:16px;
+      font-weight:700;
+    }
+
+    .primary-btn{
+      background:linear-gradient(90deg, var(--accent), var(--accent-2));
+      color:white;
+    }
+
+    .primary-btn:hover{transform:translateY(-1px)}
+    .primary-btn:disabled{opacity:.5; cursor:not-allowed}
+
+    .secondary-btn{
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+
+    .secondary-btn:hover{transform:translateY(-1px)}
+
+    .hidden{display:none !important}
+
+    .result-score{
+      font-size:54px;
+      font-weight:900;
+      margin:8px 0 12px;
+    }
+
+    .result-text{
+      color:var(--muted);
+      font-size:17px;
+      line-height:1.7;
+      margin:0 0 18px;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:8px 12px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:14px;
+      margin-bottom:10px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+    }
+
+    @media (max-width: 860px){
+      .content{grid-template-columns:1fr}
+      .sidebar{border-right:none; border-bottom:1px solid var(--border)}
+      .question-text{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="title">Линейные функции</h1>
+      <p class="subtitle">
+        Учебная веб-игра для 9 класса. Ответь на 10 вопросов по теме
+        <strong>y = kx + b</strong>, графику, коэффициентам и нахождению значений функции.
+      </p>
+    </div>
+
+    <div class="content">
+      <aside class="sidebar">
+        <div class="stat-card">
+          <h2 class="section-title">Статистика</h2>
+          <div class="stat-grid">
+            <div class="stat">
+              <div class="stat-label">Верно</div>
+              <div class="stat-value" id="correctCount">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Неверно</div>
+              <div class="stat-value" id="wrongCount">0</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-text">
+              <span>Прогресс</span>
+              <span id="progressLabel">0 / 10</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2 class="section-title">Что проверяется</h2>
+          <ul class="info-list">
+            <li>вид линейной функции;</li>
+            <li>значение коэффициентов <strong>k</strong> и <strong>b</strong>;</li>
+            <li>возрастание и убывание графика;</li>
+            <li>подстановка значения <strong>x</strong>;</li>
+            <li>нахождение формулы по данным.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div id="quizScreen" class="question-card">
+          <div class="question-number" id="questionNumber">Вопрос 1 из 10</div>
+          <h2 class="question-text" id="questionText"></h2>
+          <div class="answers" id="answersContainer"></div>
+          <div class="feedback" id="feedbackBox"></div>
+          <div class="actions">
+            <button class="primary-btn" id="nextBtn" disabled>Следующий вопрос</button>
+            <button class="secondary-btn" id="restartBtn">Начать заново</button>
+          </div>
+        </div>
+
+        <div id="resultScreen" class="result-card hidden">
+          <div class="badge">Итог игры</div>
+          <div class="result-score" id="finalScore">0/10</div>
+          <p class="result-text" id="finalText"></p>
+          <div class="actions">
+            <button class="primary-btn" id="playAgainBtn">Пройти ещё раз</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "Какая из формул задаёт линейную функцию?",
+        answers: ["y = 3x + 2", "y = x² + 1", "y = 5/x", "y = √x + 4"],
+        correct: 0,
+        explanation: "Линейная функция имеет вид y = kx + b."
+      },
+      {
+        question: "В функции y = 4x - 7 чему равен коэффициент k?",
+        answers: ["-7", "4", "7", "1"],
+        correct: 1,
+        explanation: "В записи y = kx + b коэффициент при x — это k. Здесь k = 4."
+      },
+      {
+        question: "В функции y = -2x + 5 чему равно число b?",
+        answers: ["-2", "2", "5", "-5"],
+        correct: 2,
+        explanation: "Свободный член — это b. В функции y = -2x + 5 получаем b = 5."
+      },
+      {
+        question: "Найди значение функции y = 2x + 3 при x = 4.",
+        answers: ["8", "10", "11", "13"],
+        correct: 2,
+        explanation: "Подставляем x = 4: y = 2·4 + 3 = 8 + 3 = 11."
+      },
+      {
+        question: "Функция y = -3x + 1 является...",
+        answers: ["возрастающей", "убывающей", "постоянной", "квадратичной"],
+        correct: 1,
+        explanation: "Если k < 0, то линейная функция убывает. Здесь k = -3."
+      },
+      {
+        question: "Функция y = 6x - 2 проходит через точку...",
+        answers: ["(0; -2)", "(0; 2)", "(1; 6)", "(-2; 0)"],
+        correct: 0,
+        explanation: "При x = 0 получаем y = -2. Значит, график проходит через точку (0; -2)."
+      },
+      {
+        question: "Какая функция возрастает?",
+        answers: ["y = -5x + 8", "y = -x - 1", "y = 0x + 6", "y = 3x + 4"],
+        correct: 3,
+        explanation: "Линейная функция возрастает, когда k > 0. Только в y = 3x + 4 коэффициент k положительный."
+      },
+      {
+        question: "Найди y, если x = -2 и y = x + 9.",
+        answers: ["11", "7", "-7", "9"],
+        correct: 1,
+        explanation: "Подставляем x = -2: y = -2 + 9 = 7."
+      },
+      {
+        question: "Какая формула соответствует условию: коэффициент k = 2, а b = -3?",
+        answers: ["y = 2x - 3", "y = -2x + 3", "y = 3x - 2", "y = 2x + 3"],
+        correct: 0,
+        explanation: "По виду y = kx + b получаем y = 2x - 3."
+      },
+      {
+        question: "Найди функцию, график которой проходит через точку (0; 4) и имеет коэффициент k = -1.",
+        answers: ["y = x + 4", "y = -x + 4", "y = -x - 4", "y = 4x - 1"],
+        correct: 1,
+        explanation: "Точка (0; 4) означает, что b = 4. При k = -1 получаем y = -x + 4."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+    let answered = false;
+
+    const questionText = document.getElementById("questionText");
+    const answersContainer = document.getElementById("answersContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const correctCount = document.getElementById("correctCount");
+    const wrongCount = document.getElementById("wrongCount");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressFill = document.getElementById("progressFill");
+    const questionNumber = document.getElementById("questionNumber");
+
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+    const finalScore = document.getElementById("finalScore");
+    const finalText = document.getElementById("finalText");
+
+    function updateStats() {
+      correctCount.textContent = correctAnswers;
+      wrongCount.textContent = wrongAnswers;
+      progressLabel.textContent = `${currentQuestion} / ${questions.length}`;
+      progressFill.style.width = `${(currentQuestion / questions.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackBox.className = "feedback";
+      feedbackBox.textContent = "";
+
+      const q = questions[currentQuestion];
+      questionNumber.textContent = `Вопрос ${currentQuestion + 1} из ${questions.length}`;
+      questionText.textContent = q.question;
+      answersContainer.innerHTML = "";
+
+      q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.textContent = answer;
+        button.addEventListener("click", () => chooseAnswer(index, button));
+        answersContainer.appendChild(button);
+      });
+
+      updateStats();
+    }
+
+    function chooseAnswer(index, clickedButton) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentQuestion];
+      const buttons = [...document.querySelectorAll(".answer-btn")];
+
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) btn.classList.add("correct");
+      });
+
+      if (index === q.correct) {
+        correctAnswers++;
+        clickedButton.classList.add("correct");
+        feedbackBox.className = "feedback show good";
+        feedbackBox.innerHTML = `<strong>Верно!</strong> ${q.explanation}`;
+      } else {
+        wrongAnswers++;
+        clickedButton.classList.add("wrong");
+        feedbackBox.className = "feedback show bad";
+        feedbackBox.innerHTML = `<strong>Неверно.</strong> ${q.explanation}`;
+      }
+
+      nextBtn.disabled = false;
+      updateStats();
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+      progressLabel.textContent = `${questions.length} / ${questions.length}`;
+      progressFill.style.width = "100%";
+      finalScore.textContent = `${correctAnswers}/${questions.length}`;
+
+      let text = "";
+      if (correctAnswers === 10) {
+        text = "Отличный результат! Ты уверенно разбираешься в линейных функциях и готов(а) к более сложным заданиям.";
+      } else if (correctAnswers >= 8) {
+        text = "Очень хороший результат. Тема в целом понятна, осталось только закрепить отдельные моменты.";
+      } else if (correctAnswers >= 5) {
+        text = "Неплохо! База есть, но стоит ещё немного потренироваться с коэффициентами и подстановкой значений.";
+      } else {
+        text = "Пока есть ошибки, но это нормально. Повтори вид линейной функции y = kx + b и попробуй пройти игру ещё раз.";
+      }
+
+      finalText.textContent = text;
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function restartGame() {
+      currentQuestion = 0;
+      correctAnswers = 0;
+      wrongAnswers = 0;
+      answered = false;
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    nextBtn.addEventListener("click", nextQuestion);
+    restartBtn.addEventListener("click", restartGame);
+    playAgainBtn.addEventListener("click", restartGame);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
